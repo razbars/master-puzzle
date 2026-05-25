@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мир Шедевров: Пазл-Квест</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #0f111a;
+            color: #e2e8f0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px;
+            background: #1e2235;
+            width: 100%;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 24px;
+            color: #6366f1;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 600px;
+            margin: 20px auto;
+            background: #151824;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        input[type="text"] {
+            width: 80%;
+            padding: 12px;
+            border: 2px solid #3f3f46;
+            border-radius: 6px;
+            background: #0f111a;
+            color: white;
+            font-size: 16px;
+            margin-bottom: 15px;
+            outline: none;
+        }
+
+        .btn {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            margin: 5px;
+        }
+
+        .btn:hover { background: #4f46e5; }
+
+        .group-btn {
+            background: #1e2235;
+            color: #e2e8f0;
+            border: 2px solid #3f3f46;
+            padding: 15px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            text-align: left;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+        .group-btn:hover {
+            border-color: #6366f1;
+            background: #24293e;
+        }
+
+        .sub-menu {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            padding: 12px;
+            background: #0f111a;
+            border-radius: 0 0 8px 8px;
+            border: 1px solid #3f3f46;
+            border-top: none;
+            box-sizing: border-box;
+        }
+
+        .pic-preview-btn {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background-size: cover;
+            background-position: center;
+            border: 2px solid #3f3f46;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+            position: relative;
+        }
+        .pic-preview-btn:hover {
+            transform: scale(1.05);
+            border-color: #6366f1;
+        }
+
+        .lock-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 17, 26, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            border-radius: 4px;
+        }
+
+        .rules-list {
+            text-align: left;
+            line-height: 1.6;
+            background: #10121d;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #f59e0b;
+        }
+        .rules-list li { margin-bottom: 10px; }
+
+        .board-grid {
+            display: grid;
+            gap: 3px;
+            margin: 15px auto;
+            width: 320px;
+            height: 320px;
+            background: #1f2235;
+            border: 3px solid #3f3f46;
+        }
+
+        .pieces-pool {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            justify-content: center;
+            margin: 20px auto;
+            padding: 10px;
+            background: #0f111a;
+            border-radius: 8px;
+            min-height: 80px;
+            max-width: 400px;
+        }
+
+        .cell {
+            background-size: 320px 320px;
+            border: 1px dashed rgba(255,255,255,0.2);
+            cursor: pointer;
+            box-sizing: border-box;
+        }
+
+        .pool-cell {
+            background-size: 320px 320px;
+            border: 2px solid #4b5563;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: transform 0.2s;
+        }
+
+        .pool-cell.selected {
+            outline: 3px solid #f59e0b;
+            transform: scale(1.05);
+        }
+
+        .hidden { display: none; }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .stat-item {
+            background: #27272a;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .story-text {
+            text-align: left;
+            line-height: 1.6;
+            color: #d4d4d8;
+            background: #1e2235;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-top: 3px solid #22c55e;
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background: #10121d;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .leaderboard-table th, .leaderboard-table td {
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid #27272a;
+        }
+
+        .leaderboard-table th {
+            background: #1e2235;
+            color: #6366f1;
+        }
+
+        .leaderboard-table tr:first-child td {
+            color: #f59e0b;
+            font-weight: bold;
+        }
+
+        .highlight { color: #f59e0b; }
+        .danger { color: #ef4444; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Галерея Шедевров</h1>
+    </header>
+
+    <div id="screen-login" class="container">
+        <h2>Добро пожаловать в квест!</h2>
+        <p>Введите ваше имя, чтобы войти в галерею:</p>
+        <input type="text" id="player-name" placeholder="Ваше имя..." autocomplete="off">
+        <br>
+        <button class="btn" onclick="startApp()">Далее</button>
+    </div>
+
+    <div id="screen-rules" class="container hidden">
+        <h2>📜 Условия и правила квеста</h2>
+        <p>Внимательно ознакомьтесь перед началом прохождения:</p>
+        
+        <ul class="rules-list">
+            <li>🎭 <b>Внимательность важнее всего:</b> Перед стартом вам на <b>5 секунд</b> покажут оригинальную картину. Запомните расположение её деталей!</li>
+            <li>🧩 <b>Как собирать:</b> Кликните на один из перемешанных кусочков внизу, а затем кликните на его законное место на верхней сетке.</li>
+            <li>🔒 <b>Точность:</b> Правильно поставленный кусочек закрепляется навсегда.</li>
+            <li>❤️ <b>Лимит ошибок (Обновлено!):</b> 
+                <br>• На легкой сетке <b>3 х 3</b> разрешено сделать <span class="highlight">3 ошибки</span>.
+                <br>• На сложной сетке <b>4 х 4</b> разрешено сделать <span class="highlight">4 ошибки</span>.
+            </li>
+            <li>🏆 <b>Таблица рекордов:</b> Чем меньше времени вы потратите, тем выше будет ваша строчка в зале славы!</li>
+        </ul>
+        
+        <button class="btn" style="background:#22c55e;" onclick="showMenuScreen()">Всё понятно, к выбору групп!</button>
+    </div>
+
+    <div id="screen-menu" class="container hidden">
+        <h3>Привет, <span id="greet-name" class="highlight"></span>! Выберите картину для реставрации:</h3>
+        
+        <button class="group-btn" onclick="toggleGroup('group-sea')">🌊 Морские сюжеты (Айвазовский) ▼</button>
+        <div id="group-sea" class="sub-menu hidden">
+            <div class="pic-preview-btn" style="background-image: url('sea1.jpg');" onclick="selectPicture('sea1.jpg', 'sea')"></div>
+            <div class="pic-preview-btn" style="background-image: url('sea2.jpg');" onclick="selectPicture('sea2.jpg', 'sea')"></div>
+            <div class="pic-preview-btn" style="background-image: url('sea3.jpg');" onclick="selectPicture('sea3.jpg', 'sea')"></div>
+            <div class="pic-preview-btn" style="background-image: url('sea4.jpg');" onclick="selectPicture('sea4.jpg', 'sea')"></div>
+            <div class="pic-preview-btn" style="background-image: url('sea5.jpg');" onclick="selectPicture('sea5.jpg', 'sea')"></div>
+        </div>
+
+        <button class="group-btn" onclick="toggleGroup('group-battle')">⚔️ Эпические битвы и история ▼</button>
+        <div id="group-battle" class="sub-menu hidden">
+            <div class="pic-preview-btn" style="background-image: url('battle1.jpg');" onclick="selectPicture('battle1.jpg', 'battle')"></div>
+            <div class="pic-preview-btn" style="background-image: url('battle2.jpg');" onclick="selectPicture('battle2.jpg', 'battle')"></div>
+            <div class="pic-preview-btn" style="background-image: url('battle3.jpg');" onclick="selectPicture('battle3.jpg', 'battle')"></div>
+            <div class="pic-preview-btn" style="background-image: url('battle4.jpg');" onclick="selectPicture('battle4.jpg', 'battle')"></div>
+            <div class="pic-preview-btn" style="background-image: url('battle5.jpg');" onclick="selectPicture('battle5.jpg', 'battle')"></div>
+        </div>
+
+        <button class="group-btn" onclick="toggleGroup('group-myth')">🧙‍♂️ Мифы и Легенды ▼</button>
+        <div id="group-myth" class="sub-menu hidden">
+            <div class="pic-preview-btn" style="background-image: url('myth1.jpg');" onclick="selectPicture('myth1.jpg', 'myth1')"></div>
+            <div class="pic-preview-btn" style="background-image: url('myth2.jpg');" onclick="selectPicture('myth2.jpg', 'myth2')"></div>
+            <div class="pic-preview-btn" style="background-image: url('myth3.jpg');" onclick="selectPicture('myth3.jpg', 'myth3')"></div>
+            <div class="pic-preview-btn" style="background-image: url('myth4.jpg');" onclick="selectPicture('myth4.jpg', 'myth4')"></div>
+            <div class="pic-preview-btn" style="background-image: url('myth5.jpg');" onclick="selectPicture('myth5.jpg', 'secret')">
+                <div class="lock-overlay">🔒</div>
+            </div>
+        </div>
+
+        <div style="margin-top: 30px;">
+            <h3>🏆 Таблица лучших реставраторов:</h3>
+            <table class="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th>Место</th>
+                        <th>Имя</th>
+                        <th>Сетка</th>
+                        <th>Время</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-body">
+                    </tbody>
+            </table>
+            <button class="btn" style="background: #3f3f46; font-size: 12px; padding: 6px 12px; margin-top: 10px;" onclick="clearLeaderboard()">Сбросить рекорды</button>
+        </div>
+    </div>
+
+    <div id="screen-mode" class="container hidden">
+        <h3>Выберите сложность для выбранного шедевра:</h3>
+        <button class="btn" onclick="setGridSize(3)">Сетка 3 х 3 (Допустимо 3 ошибки)</button>
+        <button class="btn" style="background:#8b5cf6;" onclick="setGridSize(4)">Сетка 4 х 4 (Допустимо 4 ошибки)</button>
+        <br><br>
+        <button class="btn" style="background:#ef4444;" onclick="backToMenu()">Назад</button>
+    </div>
+
+    <div id="screen-game" class="container hidden">
+        <div class="stats-bar">
+            <div class="stat-item">Время: <span id="seconds" class="highlight">0</span> сек.</div>
+            <div class="stat-item">Ошибки: <span id="errors-count" class="danger">0</span> / <span id="max-errors">0</span></div>
+        </div>
+        
+        <h3 id="instruction-title" style="margin: 5px 0; color:#f59e0b;">Оригинал-подсказка</h3>
+        
+        <div class="board-grid" id="main-board"></div>
+        
+        <p id="pool-instruction" class="hidden" style="margin:5px 0; font-size:14px; color:#a1a1aa;">Кликните на кусочек снизу, а затем на его правильное место сверху:</p>
+        
+        <div class="pieces-pool" id="pieces-pool"></div>
+        
+        <button class="btn" style="background:#ef4444;" onclick="backToMenu()">Сдаться и выйти</button>
+    </div>
+
+    <div id="screen-result" class="container hidden">
+        <h2 id="result-title">🎉 Шедевр собран!</h2>
+        <p id="time-result-text"></p>
+        <div id="story-content" class="story-text"></div>
+        <br>
+        <button class="btn" onclick="backToMenu()">Назад к выбору картин</button>
+    </div>
+
+    <script>
+        let playerName = "";
+        let currentImg = "";
+        let currentType = "";
+        let gridSize = 3;
+        let maxErrors = 3;
+        let currentErrors = 0;
+        
+        let startTime = null;
+        let timerInterval = null;
+        let isGameRunning = false;
+        
+        let boardState = []; 
+        let poolPieces = []; 
+        let selectedPoolIdx = null; 
+
+        const stories = {
+            'sea': 'Перед вами захватывающая морская стихия. Великие маринисты умели передавать живой блеск волны и ярость шторма по памяти, работая в тихих мастерских. Каждая капля здесь дышит свободой и мощью океана!',
+            'battle': 'Эпическая историческая драма. Художник запечатлел не просто батальную сцену, а глубокое философское размышление о цене победы, судьбах людей и уроках истории, которые оставляет нам прошлое.',
+            'myth1': 'Легендарный сказочный сюжет. Образ девы, превращающейся в птицу, наполнен мистической магической атмосферой. Тёмные загадочные глаза смотрят прямо в душу зрителю.',
+            'myth2': 'Прекрасная и трагическая баллада из рыцарских времён. Девушка плывёт в лодке навстречу своей судьбе, окутанная старинным проклятием, посреди живописных и детальных осенних пейзажей.',
+            'myth3': 'Таинственные мифы древности. Лунный завороженный свет, шелест листвы и призрачные фигуры у воды создают неповторимое ощущение сказки, оживающей под покровом глубокой ночи.',
+            'myth4': 'Глубокий символизм и мощная внутренняя драма. Одинокий, титанический дух на фоне гипнотического заката, словно сотканный из кристаллов. История о гордости и поиске ответов.',
+            'secret': '<b style="color:#f59e0b; font-size: 18px;">✨ СЕКРЕТ РАСКРЫТ!</b><br><br>Вы успешно собрали финальный холст "Астроном" Яна Вермеера! <br><br>Вглядитесь в его звёздные карты... Великие умы прошлого искали не просто созвездия — они пытались расшифровать код грядущей <b>Квантовой Цивилизации</b>. То, что старые мастера предчувствовали на холстах, сегодня оживает на страницах научно-фантастического романа <b>"HOMO QUANTUS"</b>. <br><br>Вы прошли этот путь до конца и прикоснулись к тайне будущего. Спасибо за игру!'
+        };
+
+        function startApp() {
+            const input = document.getElementById('player-name');
+            playerName = input.value.trim();
+            if (!playerName) { return alert("Пожалуйста, введите ваше имя!"); }
+            
+            document.getElementById('screen-login').classList.add('hidden');
+            document.getElementById('screen-rules').classList.remove('hidden');
+        }
+
+        function showMenuScreen() {
+            document.getElementById('greet-name').innerText = playerName;
+            document.getElementById('screen-rules').classList.add('hidden');
+            document.getElementById('screen-menu').classList.remove('hidden');
+            renderLeaderboard(); // Показываем таблицу рекордов в меню
+        }
+
+        function toggleGroup(groupId) {
+            const menus = ['group-sea', 'group-battle', 'group-myth'];
+            menus.forEach(id => {
+                const el = document.getElementById(id);
+                if (id === groupId) {
+                    el.classList.toggle('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+        }
+
+        function selectPicture(imgName, type) {
+            currentImg = imgName;
+            currentType = type;
+            document.getElementById('screen-menu').classList.add('hidden');
+            document.getElementById('screen-mode').classList.remove('hidden');
+        }
+
+        function setGridSize(size) {
+            gridSize = size;
+            // НАСТРОЙКА КЛИЕНТА: 3 ошибки для 3х3, 4 ошибки для 4х4
+            maxErrors = (gridSize === 3) ? 3 : 4;
+            currentErrors = 0;
+            selectedPoolIdx = null;
+            isGameRunning = false;
+            
+            document.getElementById('errors-count').innerText = "0";
+            document.getElementById('max-errors').innerText = maxErrors;
+            document.getElementById('seconds').innerText = "0";
+            
+            document.getElementById('screen-mode').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            
+            buildGame();
+        }
+
+        function buildGame() {
+            const board = document.getElementById('main-board');
+            const pool = document.getElementById('pieces-pool');
+            
+            board.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+            board.innerHTML = "";
+            pool.innerHTML = "";
+            document.getElementById('instruction-title').innerText = "Оригинал-подсказка (Показ 5 сек)...";
+            document.getElementById('pool-instruction').classList.add('hidden');
+            
+            let totalPieces = gridSize * gridSize;
+            
+            for (let i = 0; i < totalPieces; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.style.backgroundImage = `url('${currentImg}')`;
+                let x = (i % gridSize) * (320 / gridSize);
+                let y = Math.floor(i / gridSize) * (320 / gridSize);
+                cell.style.backgroundPosition = `-${x}px -${y}px`;
+                cell.style.backgroundSize = "320px 320px";
+                board.appendChild(cell);
+            }
+            
+            setTimeout(() => {
+                document.getElementById('instruction-title').innerText = "Сетка сборки шедевра";
+                document.getElementById('pool-instruction').classList.remove('hidden');
+                
+                boardState = new Array(totalPieces).fill(null); 
+                poolPieces = [];
+                for(let i=0; i<totalPieces; i++) poolPieces.push(i);
+                
+                poolPieces.sort(() => Math.random() - 0.5);
+                
+                isGameRunning = true;
+                startTime = Date.now();
+                if(timerInterval) clearInterval(timerInterval);
+                timerInterval = setInterval(() => {
+                    if(isGameRunning) {
+                        let elapsed = Math.floor((Date.now() - startTime) / 1000);
+                        document.getElementById('seconds').innerText = elapsed;
+                    }
+                }, 1000);
+                
+                renderBoard();
+                renderPool();
+            }, 5000);
+        }
+
+        function renderBoard() {
+            const board = document.getElementById('main-board');
+            board.innerHTML = "";
+            
+            boardState.forEach((pieceIdx, currentIdx) => {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                
+                if (pieceIdx !== null) {
+                    cell.style.backgroundImage = `url('${currentImg}')`;
+                    let x = (pieceIdx % gridSize) * (320 / gridSize);
+                    let y = Math.floor(pieceIdx / gridSize) * (320 / gridSize);
+                    cell.style.backgroundPosition = `-${x}px -${y}px`;
+                    cell.style.backgroundSize = "320px 320px";
+                    cell.style.border = "1px solid rgba(255,255,255,0.1)";
+                } else {
+                    cell.style.backgroundColor = "#151824";
+                    cell.onclick = () => handleBoardClick(currentIdx);
+                }
+                board.appendChild(cell);
+            });
+        }
+
+        function renderPool() {
+            const pool = document.getElementById('pieces-pool');
+            pool.innerHTML = "";
+            
+            poolPieces.forEach((pieceIdx, currentIdx) => {
+                const cell = document.createElement('div');
+                cell.className = 'pool-cell';
+                cell.style.backgroundImage = `url('${currentImg}')`;
+                
+                let sizePx = (gridSize === 3) ? "70px" : "55px";
+                cell.style.width = sizePx;
+                cell.style.height = sizePx;
+                
+                let bgMult = (gridSize === 3) ? 280 : 260;
+                cell.style.backgroundSize = `${bgMult}px ${bgMult}px`; 
+                
+                let poolX = (pieceIdx % gridSize) * (bgMult / gridSize);
+                let poolY = Math.floor(pieceIdx / gridSize) * (bgMult / gridSize);
+                cell.style.backgroundPosition = `-${poolX}px -${poolY}px`;
+
+                if (currentIdx === selectedPoolIdx) {
+                    cell.classList.add('selected');
+                }
+                
+                cell.onclick = () => {
+                    if (!isGameRunning) return;
+                    selectedPoolIdx = currentIdx;
+                    renderPool();
+                };
+                
+                pool.appendChild(cell);
+            });
+        }
+
+        function handleBoardClick(boardIdx) {
+            if (!isGameRunning || selectedPoolIdx === null) return;
+            
+            let targetPieceIdx = poolPieces[selectedPoolIdx];
+            
+            if (targetPieceIdx === boardIdx) {
+                boardState[boardIdx] = targetPieceIdx;
+                poolPieces.splice(selectedPoolIdx, 1);
+                selectedPoolIdx = null;
+                
+                renderBoard();
+                renderPool();
+                
+                if (poolPieces.length === 0) {
+                    endGame(true);
+                }
+            } else {
+                currentErrors++;
+                document.getElementById('errors-count').innerText = currentErrors;
+                
+                if (currentErrors > maxErrors) {
+                    endGame(false); 
+                } else {
+                    alert("Неверное место! Кусочек возвращается назад.");
+                    selectedPoolIdx = null;
+                    renderPool();
+                }
+            }
+        }
+
+        function endGame(isWin) {
+            isGameRunning = false;
+            clearInterval(timerInterval);
+            
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+            
+            const title = document.getElementById('result-title');
+            const desc = document.getElementById('time-result-text');
+            const story = document.getElementById('story-content');
+            
+            if (isWin) {
+                title.innerText = "🎉 Шедевр успешно восстановлен!";
+                title.style.color = "#22c55e";
+                let totalSeconds = Math.floor((Date.now() - startTime) / 1000);
+                desc.innerHTML = `Отличная работа, <b>${playerName}</b>! Вы собрали пазл на сетке ${gridSize}x${gridSize} за <span class="highlight">${totalSeconds} секунд</span>, сделав всего ${currentErrors} ошибки.`;
+                story.innerHTML = stories[currentType];
+                
+                // СОХРАНЕНИЕ РЕЗУЛЬТАТА В ТАБЛИЦУ
+                saveRecord(playerName, gridSize, totalSeconds);
+            } else {
+                title.innerText = "❌ Попытка неудачна";
+                title.style.color = "#ef4444";
+                desc.innerHTML = `К сожалению, <b>${playerName}</b>, вы совершили слишком много ошибок (${currentErrors}) на сетке ${gridSize}x${gridSize}. Попробуйте ещё раз!`;
+                story.innerHTML = "Тренируйте внимательность. Картины великих мастеров требуют идеальной точности и терпения.";
+            }
+        }
+
+        // ЛОГИКА ТАБЛИЦЫ РЕКОРДОВ
+        function saveRecord(name, size, time) {
+            let records = JSON.parse(localStorage.getItem('puzzle_records')) || [];
+            
+            records.push({ name: name, size: `${size}x${size}`, time: time });
+            
+            // Сортировка: чем МЕНЬШЕ время, тем ВЫШЕ строка
+            records.sort((a, b) => a.time - b.time);
+            
+            // Храним только топ-10 результатов
+            if (records.length > 10) {
+                records = records.slice(0, 10);
+            }
+            
+            localStorage.setItem('puzzle_records', JSON.stringify(records));
+        }
+
+        function renderLeaderboard() {
+            const body = document.getElementById('leaderboard-body');
+            body.innerHTML = "";
+            
+            let records = JSON.parse(localStorage.getItem('puzzle_records')) || [];
+            
+            if (records.length === 0) {
+                body.innerHTML = `<tr><td colspan="4" style="color: #71717a;">Рекордов пока нет. Будьте первым!</td></tr>`;
+                return;
+            }
+            
+            records.forEach((row, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td><b>${row.name}</b></td>
+                    <td>${row.size}</td>
+                    <td><span class="highlight">${row.time}</span> сек.</td>
+                `;
+                body.appendChild(tr);
+            });
+        }
+
+        function clearLeaderboard() {
+            if (confirm("Вы уверены, что хотите очистить всю таблицу рекордов?")) {
+                localStorage.removeItem('puzzle_records');
+                renderLeaderboard();
+            }
+        }
+
+        function backToMenu() {
+            isGameRunning = false;
+            clearInterval(timerInterval);
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-mode').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-menu').classList.remove('hidden');
+            renderLeaderboard(); // Обновляем рекорды при возврате в меню
+        }
+    </script>
+</body>
+</html>
